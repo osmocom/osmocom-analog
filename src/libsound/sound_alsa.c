@@ -259,8 +259,9 @@ int sound_start(void *inst)
 	sound_t *sound = (sound_t *)inst;
 	int16_t buff[2];
 
+	/* Nothing to do here. */
 	if (sound->direction != SOUND_DIR_REC && sound->direction != SOUND_DIR_DUPLEX)
-		return -EINVAL;
+		return 0;
 
 	/* trigger capturing */
 	snd_pcm_readi(sound->chandle, buff, 1);

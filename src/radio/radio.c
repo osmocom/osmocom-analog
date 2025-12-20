@@ -99,7 +99,7 @@ int radio_init(radio_t *radio, int buffer_size, int samplerate, double frequency
 		/* open audio device */
 		radio->tx_audio_samplerate = 48000;
 		radio->tx_audio_channels = (stereo) ? 2 : 1;
-		radio->tx_sound = sound_open(SOUND_DIR_PLAY, tx_audiodev, NULL, NULL, NULL, radio->tx_audio_channels, 0.0, radio->tx_audio_samplerate, radio->buffer_size, 1.0, 1.0, 0.0, 2.0);
+		radio->tx_sound = sound_open(SOUND_DIR_REC, tx_audiodev, NULL, NULL, NULL, radio->tx_audio_channels, 0.0, radio->tx_audio_samplerate, radio->buffer_size, 1.0, 1.0, 0.0, 2.0);
 		if (!radio->tx_sound) {
 			rc = -EIO;
 			LOGP(DRADIO, LOGL_ERROR, "Failed to open sound device!\n");
@@ -163,7 +163,7 @@ int radio_init(radio_t *radio, int buffer_size, int samplerate, double frequency
 		radio->rx_audio_samplerate = 48000;
 		radio->rx_audio_channels = (stereo) ? 2 : 1;
 		/* check if we use same device */
-		radio->rx_sound = sound_open(SOUND_DIR_REC, rx_audiodev, NULL, NULL, NULL, radio->rx_audio_channels, 0.0, radio->rx_audio_samplerate, radio->buffer_size, 1.0, 1.0, 0.0, 2.0);
+		radio->rx_sound = sound_open(SOUND_DIR_PLAY, rx_audiodev, NULL, NULL, NULL, radio->rx_audio_channels, 0.0, radio->rx_audio_samplerate, radio->buffer_size, 1.0, 1.0, 0.0, 2.0);
 		if (!radio->rx_sound) {
 			rc = -EIO;
 			LOGP(DRADIO, LOGL_ERROR, "Failed to open sound device!\n");
@@ -257,7 +257,7 @@ int radio_init(radio_t *radio, int buffer_size, int samplerate, double frequency
 		if (stereo) {
 			sprintf(freq_name[0], "%.4f MHz left", frequency / 1e6);
 			sprintf(freq_name[1], "%.4f MHz right", frequency / 1e6);
-			display_wave_init(&radio->dispwav[1], samplerate, freq_name[1]);
+			display_wave_init(&radio->dispwav[1], radio->rx_audio_samplerate, freq_name[1]);
 		}
 		break;
 	case MODULATION_AM_DSB:
@@ -638,6 +638,10 @@ int radio_rx(radio_t *radio, float *baseband, int signal_num)
 	jitter_frame_t *jf;
 #endif
 
+	/* no signal to process */
+	if (signal_num == 0)
+		return signal_num;
+
 	if (signal_num > radio->buffer_size) {
 		LOGP(DRADIO, LOGL_ERROR, "signal_num > buffer_size, please fix!.\n");
 		abort();
@@ -706,6 +710,10 @@ int radio_rx(radio_t *radio, float *baseband, int signal_num)
 	if (radio->stereo)
 		samplerate_downsample(&radio->rx_resampler[1], samples[1], signal_num);
 
+	/* no audio to process */
+	if (audio_num == 0)
+		return signal_num;
+
 	/* dampen volume */
 	if (radio->volume != 1.0) {
 		for (i = 0; i < audio_num; i++)
@@ -772,7 +780,6 @@ int radio_rx(radio_t *radio, float *baseband, int signal_num)
 		jitter_load_samples(&radio->rx_dejitter[0], (uint8_t *)samples[0], audio_num, sizeof(*samples), NULL, NULL);
 		if (radio->rx_audio_channels == 2)
 			jitter_load_samples(&radio->rx_dejitter[1], (uint8_t *)samples[1], audio_num, sizeof(*samples), NULL, NULL);
-		printf("channels=%d num=%d\n", radio->rx_audio_channels, audio_num);
 		audio_num = sound_write(radio->rx_sound, samples, NULL, audio_num, NULL, NULL, radio->rx_audio_channels);
 		if (audio_num < 0) {
 			LOGP(DRADIO, LOGL_ERROR, "Failed to write to sound device (rc = %d)!\n", audio_num);
