@@ -45,5 +45,6 @@ void fsk_mod_reset(fsk_mod_t *fsk);
 int fsk_demod_init(fsk_demod_t *fsk, void *inst, void (*receive_bit)(void *inst, int bit, double quality, double level), int samplerate, double bitrate, double f0, double f1, double bitadjust);
 void fsk_demod_cleanup(fsk_demod_t *fsk);
 void fsk_demod_receive(fsk_demod_t *fsk, sample_t *sample, int length);
+void fsk_receive(fsk_demod_t *fsk, sample_t *sample, sample_t *I, sample_t *Q, int length);
 
 #endif /* _LIB_FSK_H */

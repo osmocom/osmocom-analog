@@ -363,7 +363,25 @@ void fsk_demod_cleanup(fsk_demod_t *fsk)
 
 #define CHUNK 1024
 
-/* Demodulates bits
+/* Demodulate and decode bits
+ */
+void fsk_demod_receive(fsk_demod_t *fsk, sample_t *sample, int length)
+{
+	sample_t I[CHUNK], Q[CHUNK], frequency[CHUNK];
+	int chunk;
+
+	while (length) {
+		/* process number of samples as defined by CHUNK */
+		chunk = (length < CHUNK) ? length : CHUNK;
+		/* demod CHUNK samples to offset around center frequency */
+		fm_demodulate_real(&fsk->demod, frequency, chunk, sample, I, Q);
+		fsk_receive(fsk, frequency, I, Q, chunk);
+		sample += chunk;
+		length -= chunk;
+	}
+}
+
+/* Decodes bits from given level
  *
  * If bit is received, callback function send_bit() is called.
  *
@@ -375,24 +393,15 @@ void fsk_demod_cleanup(fsk_demod_t *fsk)
  * Therefore we change the sample counter only slightly, so bit slips may not
  * happen so quickly.
  */
-void fsk_demod_receive(fsk_demod_t *fsk, sample_t *sample, int length)
+void fsk_receive(fsk_demod_t *fsk, sample_t *sample, sample_t *I, sample_t *Q, int length)
 {
-	sample_t I[CHUNK], Q[CHUNK], frequency[CHUNK], f;
+	sample_t f;
 	int i;
 	int bit;
 	double level, quality;
 
 	for (i = 0; i < length; i++) {
-		/* this is called on first sample and subsequently every sample defined by CHUNK */
-		if (i % CHUNK == 0) {
-			length -= i;
-			i = 0;
-			/* demod CHUNK samples to offset around center frequency */
-			fm_demodulate_real(&fsk->demod, frequency, (length > CHUNK) ? CHUNK : length, sample, I, Q);
-			sample += CHUNK;
-		}
-
-		f = frequency[i];
+		f = sample[i];
 		if (f < 0)
 			bit = fsk->low_bit;
 		else
@@ -419,9 +428,14 @@ void fsk_demod_receive(fsk_demod_t *fsk, sample_t *sample, int length)
 			}
 			/* if we have a pulse before we sampled a bit after last pulse */
 			if (fsk->rx_change) {
-				/* peak level is the length of I/Q vector
-				 * since we filter out the unwanted modulation product, the vector is only half of length */
-				level = sqrt(I[i] * I[i] + Q[i] * Q[i]) * 2.0;
+				if (I && Q) {
+					/* peak level is the length of I/Q vector
+					 * since we filter out the unwanted modulation product, the vector is only half of length */
+					level = sqrt(I[i] * I[i] + Q[i] * Q[i]) * 2.0;
+				} else {
+					/* peak level is the amplitude at the sample point */
+					level = fabs(f);
+				}
 #ifdef DEBUG_FILTER
 				printf("prematurely bit change (level=%.3f)\n", level);
 #endif
@@ -432,9 +446,14 @@ void fsk_demod_receive(fsk_demod_t *fsk, sample_t *sample, int length)
 		}
 		/* if bit counter reaches 1, we subtract 1 and sample the bit */
 		if (fsk->rx_bitpos >= 1.0) {
-			/* peak level is the length of I/Q vector
-			 * since we filter out the unwanted modulation product, the vector is only half of length */
-			level = sqrt(I[i] * I[i] + Q[i] * Q[i]) * 2.0;
+			if (I && Q) {
+				/* peak level is the length of I/Q vector
+				 * since we filter out the unwanted modulation product, the vector is only half of length */
+				level = sqrt(I[i] * I[i] + Q[i] * Q[i]) * 2.0;
+			} else {
+				/* peak level is the amplitude at the sample point */
+				level = f;
+			}
 			/* quality is defined on how accurat the target frequency it hit
 			 * if it is hit close to the center or close to double deviation from center, quality is close to 0 */
 			if (bit == 0)
