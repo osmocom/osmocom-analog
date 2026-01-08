@@ -172,7 +172,7 @@ int main(int argc, char *argv[])
 	init_es_kaudn();
 
 	/* init mobile interface */
-	main_mobile_init("0123456789ABCDEabcde", number_lengths, number_prefixes, NULL, "oldgerman");
+	main_mobile_init("0123456789ABCDE", number_lengths, number_prefixes, NULL, "oldgerman");
 
 	/* handle options / config file */
 	add_options();
