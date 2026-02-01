@@ -50,6 +50,7 @@ SUBDIRS += \
 	r2000 \
 	imts \
 	mpt1327 \
+	rtms \
 	jolly \
 	eurosignal \
 	pocsag \

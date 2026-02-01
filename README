@@ -15,6 +15,7 @@ generated simultaniously using SDR. Currently supported networks:
  * Radiocom 2000 (French network)
  * IMTS / MTS ((Improved) Mobile Telephone Service)
  * MPT1327 (Trunked Radio) aka known as 'Buendelfunk'
+ * RTMS (Radio Telephone Mobile System, used in Italy)
  * Eurosignal (ERuRD paging service)
  * 5-Ton-Folge (ZVEI 5 tone paging code for pager and siren trigger)
  * JollyCom (Unofficial network, invented by the author)
