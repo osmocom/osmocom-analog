@@ -26,7 +26,6 @@
 
 /* FTZ 171 TR 60 Clause 6.2
  * Carrier frequency, that is the spectrum that is mirrored */
-#define CARRIER_HZ	3300.0
 #define FILTER_BELOW	300.0
 #define FILTER_TURNS	2
 
@@ -48,10 +47,10 @@ void scrambler_init(void)
 	}
 }
 
-void scrambler_setup(scrambler_t *scrambler, int samplerate)
+void scrambler_setup(scrambler_t *scrambler, double carrier_hz, double samplerate)
 {
-	iir_lowpass_init(&scrambler->lp, CARRIER_HZ - FILTER_BELOW, samplerate, FILTER_TURNS);
-	scrambler->carrier_phaseshift65536 = 65536.0 / ((double)samplerate / CARRIER_HZ);
+	iir_lowpass_init(&scrambler->lp, carrier_hz - FILTER_BELOW, samplerate, FILTER_TURNS);
+	scrambler->carrier_phaseshift65536 = 65536.0 / (samplerate / carrier_hz);
 }
 
 /* Modulate samples to carriere that is twice the mirror frequency.

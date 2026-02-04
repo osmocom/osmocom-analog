@@ -7,6 +7,6 @@ typedef struct scrambler {
 } scrambler_t;
 
 void scrambler_init(void);
-void scrambler_setup(scrambler_t *scrambler, int samplerate);
+void scrambler_setup(scrambler_t *scrambler, double carrier_hz, double samplerate);
 void scrambler(scrambler_t *scrambler, sample_t *samples, int length);
 

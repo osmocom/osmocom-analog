@@ -47,6 +47,7 @@
 #define MAX_DISPLAY	1.4	/* something above speech level, no emphasis */
 #define BITRATE		5280.0	/* bits per second */
 #define BLOCK_BITS	198	/* duration of one time slot including pause at beginning and end */
+#define SCRAMBLER_HZ	3300.0	/* carrier frequency of scrambler */
 
 #ifdef TEST_SCRAMBLE
 test_echo_t scrambler_test_echo = {};
@@ -152,8 +153,8 @@ int dsp_init_sender(cnetz_t *cnetz, int measure_speed, double clock_speed[2], en
 		goto error;
 
 	/* init scrambler for shrinked audio */
-	scrambler_setup(&cnetz->scrambler_tx, (double)cnetz->sender.samplerate / 1.1); 
-	scrambler_setup(&cnetz->scrambler_rx, (double)cnetz->sender.samplerate / 1.1);
+	scrambler_setup(&cnetz->scrambler_tx, SCRAMBLER_HZ, (double)cnetz->sender.samplerate / 1.1);
+	scrambler_setup(&cnetz->scrambler_rx, SCRAMBLER_HZ, (double)cnetz->sender.samplerate / 1.1);
 
 	/* init compandor, according to C-Netz specs, attack and recovery time
 	 * shall not exceed according to ITU G.162 */
@@ -168,8 +169,8 @@ int dsp_init_sender(cnetz_t *cnetz, int measure_speed, double clock_speed[2], en
 		LOGP_CHAN(DDSP, LOGL_ERROR, "Failed to init echo buffer for scrambler test!\n");
 		exit(0);
 	}
-	scrambler_setup(&scrambler_test_scrambler1, cnetz->sender.samplerate);
-	scrambler_setup(&scrambler_test_scrambler2, cnetz->sender.samplerate);
+	scrambler_setup(&scrambler_test_scrambler1, SCRAMBLER_HZ, cnetz->sender.samplerate);
+	scrambler_setup(&scrambler_test_scrambler2, SCRAMBLER_HZ, cnetz->sender.samplerate);
 #endif
 
 	cnetz->sched_dsp_mode_ts = -1;
