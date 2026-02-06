@@ -82,6 +82,7 @@ AC_CONFIG_FILES([src/liblogging/Makefile
     src/libfsk/Makefile
     src/libam/Makefile
     src/libfm/Makefile
+    src/libmf/Makefile
     src/libfilter/Makefile
     src/libwave/Makefile
     src/libfft/Makefile

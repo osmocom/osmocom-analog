@@ -20,6 +20,7 @@ SUBDIRS = \
 	libfsk \
 	libam \
 	libfm \
+	libmf \
 	libfilter \
 	libwave \
 	libfft \
