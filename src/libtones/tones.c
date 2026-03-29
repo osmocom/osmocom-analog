@@ -24,6 +24,7 @@ struct tones_sets_t {
 	{ true, "denmark", "Danish tones", set_denmark },
 	{ true, "japan", "Japanese tones", set_japan },
 	{ true, "france", "French tones", set_france },
+	{ true, "italy", "Italian tones", set_italy },
 	{ false, NULL, NULL, NULL },
 };
 
