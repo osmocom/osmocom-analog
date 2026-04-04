@@ -16,28 +16,28 @@ void print_aaimage(void)
 				j++;
 				switch(aaimage[i][j]) {
 				case 'k': /* black */
-					printf("\033[0;30m");
+					printf("\033[22;30m");
 					break;
 				case 'r': /* red */
-					printf("\033[0;31m");
+					printf("\033[22;31m");
 					break;
 				case 'g': /* green */
-					printf("\033[0;32m");
+					printf("\033[22;32m");
 					break;
 				case 'y': /* yellow */
-					printf("\033[0;33m");
+					printf("\033[22;33m");
 					break;
 				case 'b': /* blue */
-					printf("\033[0;34m");
+					printf("\033[22;34m");
 					break;
 				case 'm': /* magenta */
-					printf("\033[0;35m");
+					printf("\033[22;35m");
 					break;
 				case 'c': /* cyan */
-					printf("\033[0;36m");
+					printf("\033[22;36m");
 					break;
 				case 'w': /* white */
-					printf("\033[0;37m");
+					printf("\033[22;37m");
 					break;
 				case 'K': /* bright black */
 					printf("This will not work on some terminals, please use 'w'\n");
@@ -63,6 +63,35 @@ void print_aaimage(void)
 				case 'W': /* bright white */
 					printf("\033[1;37m");
 					break;
+				case '@': /* background */
+					j++;
+					switch(aaimage[i][j]) {
+					case 'k': /* black */
+						printf("\033[40m");
+						break;
+					case 'r': /* red */
+						printf("\033[41m");
+						break;
+					case 'g': /* green */
+						printf("\033[42m");
+						break;
+					case 'y': /* yellow */
+						printf("\033[43m");
+						break;
+					case 'b': /* blue */
+						printf("\033[44m");
+						break;
+					case 'm': /* magenta */
+						printf("\033[45m");
+						break;
+					case 'c': /* cyan */
+						printf("\033[46m");
+						break;
+					case 'w': /* white */
+						printf("\033[47m");
+						break;
+					}
+					break;
 				}
 			} else
 				printf("%c", aaimage[i][j]);
@@ -70,5 +99,6 @@ void print_aaimage(void)
 		printf("\n");
 	}
 	printf("\033[0;39m");
+	fflush(stdout);
 }
 
