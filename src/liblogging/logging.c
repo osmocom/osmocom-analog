@@ -266,3 +266,45 @@ void logging_init(void)
 		log_set_category_filter(osmo_stderr_target, i, 1, loglevel);
 }
 
+void warning_box(const char *text, bool red)
+{
+	const char *color = (red) ? "\033[30;41m" : "\033[30;43m";
+	const char *reset = "\033[0;39m";
+	const char *p, *q;
+	char line[85];
+
+	printf("%s!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!%s\n", color, reset);
+	while (*text) {
+		q = 0;
+		p = text;
+		while (*p) {
+			while (*p) {
+				if (*p == '\n' || *p == ' ')
+					break;
+				p++;
+			}
+			if (p - text > 80)
+				break;
+			q = p;
+			if (*p == '\n') {
+				p++;
+				break;
+			}
+			if (*p)
+				p++;
+		}
+		strcpy(line, "!                                                                                  !");
+		if (q) {
+			memcpy(line + 2, text, q - text);
+			if (*q)
+				q++;
+			text = q;
+		} else  {
+			memcpy(line + 2, text, 80);
+			text += 80;
+		}
+		printf("%s%s%s\n", color, line, reset);
+	}
+	printf("%s!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!%s\n", color, reset);
+}
+

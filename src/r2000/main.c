@@ -315,17 +315,11 @@ int main(int argc, char *argv[])
 
 	/* check for destruction of the phone (crins 3 will brick it) */
 	if (crins == 3) {
-		fprintf(stderr, "\n*******************************************************************************\n");
-		fprintf(stderr, "You selected inscription response '3'!\n\n");
-		fprintf(stderr, "This feature was used by the operators to destroy a stolen/modified phone.\n");
-		fprintf(stderr, "This will brick/destroy/kill/make ALL PHONES USELESS, if registering!\n");
-		fprintf(stderr, "PHONE WILL LOCK AND/OR SUBSCRIBER DATA WILL BE ERASED!!! IS THAT WHAT YOU WANT?\n");
-		fprintf(stderr, "I had to hack the firmware of my phone to unbrick it. Can you do that too?\n");
+		warning_box("You selected inscription response '3'!\n\nThis feature was used by the operators to destroy a stolen/modified phone. This will brick/destroy/kill/make ALL PHONES USELESS, if registering!\nPHONE WILL LOCK AND/OR SUBSCRIBER DATA WILL BE ERASED!!! IS THAT WHAT YOU WANT?\nI had to hack the firmware of my phone to unbrick it. Can you do that too?", true);
 		if (!destruction)
 			fprintf(stderr, "If you can unlock your phone later, then use '--destruction YES' to confirm.\n");
 		else
 			fprintf(stderr, "\n **** PRESS CTRL+c TO ABORT THIS FEATURE, NOW! ****  Press enter to continue.\n\n");
-		fprintf(stderr, "*******************************************************************************\n\n");
 		if (!destruction)
 			exit(0);
 		else
@@ -342,14 +336,8 @@ int main(int argc, char *argv[])
 		do_de_emphasis = 1;
 	}
 
-	if (!do_pre_emphasis || !do_de_emphasis) {
-		fprintf(stderr, "*******************************************************************************\n");
-		fprintf(stderr, "I strongly suggest to let me do pre- and de-emphasis (options -p -d)!\n");
-		fprintf(stderr, "Use a transmitter/receiver without emphasis and let me do that!\n");
-		fprintf(stderr, "Because 50 baud supervisory signalling around 150 Hz will not be transmitted by\n");
-		fprintf(stderr, "regular radio, use direct input to the PLL of your transmitter (or use SDR).\n");
-		fprintf(stderr, "*******************************************************************************\n");
-	}
+	if (!do_pre_emphasis || !do_de_emphasis)
+		warning_box("I strongly recommend to let me do pre- and de-emphasis (options -p -d)!\nUse a transmitter/receiver without emphasis and let me do that!\nBecause 50 baud supervisory signalling around 150 Hz will not be transmitted by regular radio, use direct input to the PLL of your transmitter (or use SDR).", false);
 
 	/* create transceiver instance */
 	for (i = 0; i < num_kanal; i++) {

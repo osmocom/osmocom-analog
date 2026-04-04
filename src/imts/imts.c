@@ -296,31 +296,29 @@ int imts_create(const char *kanal, const char *device, int use_sdr, int samplera
 	imts_t *imts;
 	int band, canada_only, channels_24;
 	int rc;
+	char warning[128];
 
 	if (imts_channel2freq(kanal, 0, &band, &canada_only, &channels_24) == 0.0) {
 		LOGP(DIMTS, LOGL_ERROR, "Channel number %s invalid.\n", kanal);
 		return -EINVAL;
 	}
 	if (canada_only) {
-		LOGP(DIMTS, LOGL_NOTICE, "*******************************************************************************\n");
-		LOGP(DIMTS, LOGL_NOTICE, "Given channel '%s' was only available in Canada with Canadian phones.\n", kanal);
-		LOGP(DIMTS, LOGL_NOTICE, "*******************************************************************************\n");
+		sprintf(warning, "Given channel '%s' was only available in Canada with Canadian phones.\n", kanal);
+		warning_box(warning, false);
 	}
 	if (channels_24) {
-		LOGP(DIMTS, LOGL_NOTICE, "*******************************************************************************\n");
-		LOGP(DIMTS, LOGL_NOTICE, "Given channel '%s' only works with phones that support 24 channels.\n", kanal);
-		LOGP(DIMTS, LOGL_NOTICE, "*******************************************************************************\n");
+		sprintf(warning, "Given channel '%s' only works with phones that support 24 channels.\n", kanal);
+		warning_box(warning, false);
 	}
 	if (mode == MODE_IMTS && band == VHF_LOW) {
-		LOGP(DIMTS, LOGL_NOTICE, "*******************************************************************************\n");
-		LOGP(DIMTS, LOGL_NOTICE, "Given channel '%s' was only available at MTS network.\n", kanal);
-		LOGP(DIMTS, LOGL_NOTICE, "*******************************************************************************\n");
+		sprintf(warning, "Given channel '%s' was only available at MTS network.\n", kanal);
+		warning_box(warning, false);
+
 		return -EINVAL;
 	}
 	if (mode == MODE_MTS && band == UHF) {
-		LOGP(DIMTS, LOGL_NOTICE, "*******************************************************************************\n");
-		LOGP(DIMTS, LOGL_NOTICE, "Given channel '%s' was only available at IMTS network.\n", kanal);
-		LOGP(DIMTS, LOGL_NOTICE, "*******************************************************************************\n");
+		sprintf(warning, "Given channel '%s' was only available at IMTS network.\n", kanal);
+		warning_box(warning, false);
 		return -EINVAL;
 	}
 

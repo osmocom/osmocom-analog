@@ -18,4 +18,5 @@ const char *debug_db(double level_db);
 void logging_print_help(void);
 int parse_logging_opt(const char *optarg);
 void logging_init(void);
+void warning_box(const char *text, bool red);
 

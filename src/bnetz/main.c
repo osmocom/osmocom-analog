@@ -186,12 +186,8 @@ int main(int argc, char *argv[])
 	}
 
 	/* use squelch */
-	if (!use_sdr || isinf(squelch_db)) {
-		fprintf(stderr, "*******************************************************************************\n");
-		fprintf(stderr, "I strongly suggest using squelch on your receiver! This prevents false channel\n");
-		fprintf(stderr, "allocation, due to received noise. For SDR, add '-S auto' to command line.\n");
-		fprintf(stderr, "*******************************************************************************\n");
-	}
+	if (!use_sdr || isinf(squelch_db))
+		warning_box("I strongly recommend using squelch on your receiver! This prevents false channel allocation, due to received noise. For SDR, add '-S auto' to command line.", false);
 
 	/* create transceiver instance */
 	for (i = 0; i < num_kanal; i++) {

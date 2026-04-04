@@ -204,41 +204,25 @@ int main(int argc, char *argv[])
 		do_de_emphasis = 1;
 	}
 
-	if (!do_pre_emphasis || !do_de_emphasis) {
-		fprintf(stderr, "*******************************************************************************\n");
-		fprintf(stderr, "I suggest to let me do pre- and de-emphasis (options -p -d)!\n");
-		fprintf(stderr, "Use a transmitter/receiver without emphasis and let me do that!\n");
-		fprintf(stderr, "Because FSK signaling does not use emphasis, I like to control emphasis by\n");
-		fprintf(stderr, "myself for best results.\n");
-		fprintf(stderr, "*******************************************************************************\n");
-	}
+	if (!do_pre_emphasis || !do_de_emphasis)
+		warning_box("I strongly recommend to let me do pre- and de-emphasis (options -p -d)!\nUse a transmitter/receiver without emphasis and let me do that!\nBecause carrier FSK signaling does not use emphasis, I like to control emphasis by myself for best results.", false);
 
 	if (mode == MODE_IMTS && !fast_seize && dsp_buffer > 5 && loopback == 0) {
-		fprintf(stderr, "*******************************************************************************\n");
-		fprintf(stderr, "It is required to have a low latency in order to respond to phone's seizure\n");
-		fprintf(stderr, "fast enough! Please reduce buffer size to 5 ms via option: '-b 5 -i 0.1'\n");
-		fprintf(stderr, "If this causes buffer underruns, use the 'Fast Seize' mode, see help.\n");
-		fprintf(stderr, "*******************************************************************************\n");
+		warning_box("It is required to have a low latency in order to respond to phone's seizure fast enough! Please reduce buffer size to 5 ms via option: '-b 5 -i 0.1' If this causes buffer underruns, use the 'Fast Seize' mode, see help.", false);
 		exit(0);
 	}
 
 	if (mode == MODE_MTS && !use_sdr && loopback == 0) {
-		fprintf(stderr, "*******************************************************************************\n");
-		fprintf(stderr, "MTS mode requires use of SDR, because base station is controlled by Squelch.\n");
-		fprintf(stderr, "*******************************************************************************\n");
+		warning_box("MTS mode requires use of SDR, because base station is controlled by Squelch.", false);
 		exit(0);
 	}
 	if (mode == MODE_MTS && isinf(squelch_db) < 0 && loopback == 0) {
-		fprintf(stderr, "*******************************************************************************\n");
-		fprintf(stderr, "MTS mode requires use of Squelch. Please set Squelch level, see help.\n");
-		fprintf(stderr, "*******************************************************************************\n");
+		warning_box("MTS mode requires use of Squelch. Please set Squelch level, see help.", false);
 		exit(0);
 	}
 
 	if (ptt && isinf(squelch_db) < 0 && loopback == 0) {
-		fprintf(stderr, "*******************************************************************************\n");
-		fprintf(stderr, "Cannot use push-to-talk feature without Squelch option.\n");
-		fprintf(stderr, "*******************************************************************************\n");
+		warning_box("Cannot use push-to-talk feature without Squelch option.", false);
 		exit(0);
 	}
 

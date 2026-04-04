@@ -642,14 +642,8 @@ int main(int argc, char *argv[])
 		do_de_emphasis = 1;
 	}
 
-	if (!do_pre_emphasis || !do_de_emphasis) {
-		fprintf(stderr, "*******************************************************************************\n");
-		fprintf(stderr, "I strongly suggest to let me do pre- and de-emphasis (options -p -d)!\n");
-		fprintf(stderr, "Use a transmitter/receiver without emphasis and let me do that!\n");
-		fprintf(stderr, "Because carrier FSK signaling and scrambled voice (default) does not use\n");
-		fprintf(stderr, "emphasis, I like to control emphasis by myself for best results.\n");
-		fprintf(stderr, "*******************************************************************************\n");
-	}
+	if (!do_pre_emphasis || !do_de_emphasis)
+		warning_box("I strongly recommend to let me do pre- and de-emphasis (options -p -d)!\nUse a transmitter/receiver without emphasis and let me do that!\nBecause carrier FSK signaling does not use emphasis, I like to control emphasis by myself for best results.", false);
 
 	polarity = 0; /* auto */
 	if (!strcmp(flip_polarity, "no"))
@@ -662,13 +656,8 @@ int main(int argc, char *argv[])
 	/* demodulation algorithm */
 	if (demod == FSK_DEMOD_AUTO)
 		demod = (use_sdr) ? FSK_DEMOD_LEVEL : FSK_DEMOD_SLOPE;
-	if (demod == FSK_DEMOD_LEVEL && !use_sdr) {
-		fprintf(stderr, "*******************************************************************************\n");
-		fprintf(stderr, "I strongly suggest to use 'slope' demodulation algorithm!!!\n");
-		fprintf(stderr, "Using sound card will cause the DC levels to return to 0. Using 'level' assumes\n");
-		fprintf(stderr, "that a frequency offset never returns to 0. (Use this only with SDR.)\n");
-		fprintf(stderr, "*******************************************************************************\n");
-	}
+	if (demod == FSK_DEMOD_LEVEL && !use_sdr)
+		warning_box("I strongly recommend to use 'slope' demodulation algorithm!\nUsing sound card will cause the DC levels to return to 0. Using 'level' assumes that a frequency offset never returns to 0. (Use this only with SDR.)", false);
 
 	/* create transceiver instance */
 	for (i = 0; i < num_kanal; i++) {

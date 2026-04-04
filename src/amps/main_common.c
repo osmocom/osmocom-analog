@@ -386,14 +386,8 @@ int main_amps_tacs(const char *name, int argc, char *argv[], const char *toneset
 		do_de_emphasis = 1;
 	}
 
-	if (!do_pre_emphasis || !do_de_emphasis) {
-		fprintf(stderr, "*******************************************************************************\n");
-		fprintf(stderr, "I strongly suggest to let me do pre- and de-emphasis (options -p -d)!\n");
-		fprintf(stderr, "Use a transmitter/receiver without emphasis and let me do that!\n");
-		fprintf(stderr, "Because carrier FSK signaling does not use emphasis, I like to control\n");
-		fprintf(stderr, "emphasis by myself for best results.\n");
-		fprintf(stderr, "*******************************************************************************\n");
-	}
+	if (!do_pre_emphasis || !do_de_emphasis)
+		warning_box("I strongly recommend to let me do pre- and de-emphasis (options -p -d)!\nUse a transmitter/receiver without emphasis and let me do that!\nBecause carrier FSK signaling does not use emphasis, I like to control emphasis by myself for best results.", false);
 
 	if (!strcmp(flip_polarity, "no"))
 		polarity = 1; /* positive */

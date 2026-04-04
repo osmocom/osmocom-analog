@@ -250,11 +250,7 @@ int main(int argc, char *argv[])
 	if (config_loaded) {
 		char buffer[10];
 
-		printf("*******************************************************************************\n");
-		printf("You have selected a BS config file. The BS loads this config after cold start.\n");
-		printf("At warm start or reset it doesn't. Press 'y' to force a warm start and load the\n");
-		printf("config, otherwise press 'n'.\n\n");
-		printf("*******************************************************************************\n");
+		warning_box("You have selected a BS config file. The BS loads this config after cold start. At warm start or reset it doesn't. Press 'y' to force a warm start and load the config, otherwise press 'n'.", false);
 		do {
 			printf("Enter 'y' or 'n': "); fflush(stdout);
 			if (fgets(buffer, sizeof(buffer), stdin)) 
