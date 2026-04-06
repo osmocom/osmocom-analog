@@ -720,9 +720,6 @@ void main_mobile_loop(const char *name, int *quit, void (*myhandler)(void), cons
 		}
 	}
 
-	if (!loopback)
-		print_aaimage();
-
 	/* prepare terminal */
 	tcgetattr(0, &term_orig);
 	term = term_orig;
@@ -742,6 +739,9 @@ void main_mobile_loop(const char *name, int *quit, void (*myhandler)(void), cons
 		*quit = 1;
 	if (console_start_audio())
 		*quit = 1;
+
+	if (!loopback)
+		print_aaimage();
 
 	while(!(*quit)) {
 		int work;
