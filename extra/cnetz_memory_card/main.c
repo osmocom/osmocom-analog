@@ -22,8 +22,8 @@
 #include <stdint.h>
 #include <string.h>
 #include <errno.h>
-#include <../src/liblogging/logging.h>
-#include <../src/liboptions/options.h>
+#include <../../src/liblogging/logging.h>
+#include <../../src/liboptions/options.h>
 
 int num_kanal = 1;
 static uint8_t magic1 = 0x1e;
