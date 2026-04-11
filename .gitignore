@@ -81,6 +81,7 @@ src/fuvst/fuvst_sniffer
 src/dcf77/dcf77
 src/mate/matesimulator
 extra/cnetz_memory_card/cnetz_memory_card_generator
+extra/mb45_programmer/mb45_programmer
 src/test/test_filter
 src/test/test_sendevolumenregler
 src/test/test_compandor
