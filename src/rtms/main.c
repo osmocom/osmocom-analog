@@ -36,6 +36,7 @@ static uint8_t area = 0; /* unset */
 static uint8_t booking_in = 33; /* Firenze */
 static const char *area_name;
 static int power = 0; /* reduced */
+static bool remove_0334 = false;
 static int metering = 20;
 static bool test_silence = false;
 
@@ -59,6 +60,11 @@ void print_help(const char *arg0)
 	printf("        Send metering pulses every given number of seconds or 0 to turn off.\n");
 	printf("        If metering pulses are sent via Osmo-CC interface, pulses are always\n");
 	printf("        sent for outgoing calls. This overrides this option.\n");
+	printf(" -R --remove-0334 1 | 0\n");
+	printf("        Special local numbers like operator or emergency numbers requires to\n");
+	printf("        dial the prefix 0334. If this option is '1', the prefix is removed from\n");
+	printf("        the dial string, if dialed. Because RTMS does not allow dialing a\n");
+	printf("        shorter number than 4 digis, this prefix can be used. (default = %s)\n", (remove_0334) ? "1" : "0");
 	printf(" --test-silence\n");
 	printf("        Send only silence on all channels. The Italtel MB 45 (S) will stop for\n");
 	printf("        a while and tries to decode the broadcast signal. Now it is possible to\n");
@@ -77,6 +83,7 @@ static void add_options(void)
 	option_add('A', "area", 1);
 	option_add('P', "power", 1);
 	option_add('M', "metering", 1);
+	option_add('R', "remove-0334", 1);
 	option_add(OPT_TEST_SILENCE, "test-silence", 0);
 }
 
@@ -136,6 +143,9 @@ static int handle_options(int short_option, int argi, char **argv)
 			fprintf(stderr, "Invalid power class '%s'. Use '-h' for help.\n", argv[argi]);
 			return -EINVAL;
 		}
+		break;
+	case 'R':
+		remove_0334 = (argv[argi][0] == '1');
 		break;
 	case OPT_TEST_SILENCE:
 		test_silence = true;
@@ -227,7 +237,7 @@ int main(int argc, char *argv[])
 
 	/* create transceiver instance */
 	for (i = 0; i < num_kanal; i++) {
-		rc = rtms_create(kanal[i], dsp_device[i], use_sdr, dsp_samplerate, rx_gain, tx_gain, booking_in, power, do_pre_emphasis, do_de_emphasis, write_rx_wave, write_tx_wave, read_rx_wave, read_tx_wave, loopback, metering, test_silence);
+		rc = rtms_create(kanal[i], dsp_device[i], use_sdr, dsp_samplerate, rx_gain, tx_gain, booking_in, power, remove_0334, do_pre_emphasis, do_de_emphasis, write_rx_wave, write_tx_wave, read_rx_wave, read_tx_wave, loopback, metering, test_silence);
 		if (rc < 0) {
 			fprintf(stderr, "Failed to create \"Sender\" instance. Quitting!\n");
 			goto fail;

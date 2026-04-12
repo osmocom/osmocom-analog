@@ -207,7 +207,7 @@ static void rtms_go_paging_idle(rtms_t *rtms);
 static void rtms_go_idle(rtms_t *rtms);
 
 /* Create transceiver instance and link to a list. */
-int rtms_create(const char *kanal, const char *device, int use_sdr, double samplerate, double rx_gain, double tx_gain, uint8_t booking_in, int power, int pre_emphasis, int de_emphasis, const char *write_rx_wave, const char *write_tx_wave, const char *read_rx_wave, const char *read_tx_wave, int loopback, int metering, bool test_silence)
+int rtms_create(const char *kanal, const char *device, int use_sdr, double samplerate, double rx_gain, double tx_gain, uint8_t booking_in, int power, bool remove_0334, int pre_emphasis, int de_emphasis, const char *write_rx_wave, const char *write_tx_wave, const char *read_rx_wave, const char *read_tx_wave, int loopback, int metering, bool test_silence)
 {
 	sender_t *sender;
 	rtms_t *rtms;
@@ -278,6 +278,7 @@ int rtms_create(const char *kanal, const char *device, int use_sdr, double sampl
 	rtms->chan_type = (paging) ? RTMS_CHAN_PAGING : RTMS_CHAN_CONVERSATION;
 	rtms->paging_prefix = prefix;
 	rtms->power = power;
+	rtms->remove_0334 = remove_0334;
 	rtms->sub_tone = booking_in % 10;
 	rtms->metering = metering;
 	osmo_timer_setup(&rtms->timer, rtms_timeout, rtms);
@@ -709,7 +710,12 @@ void rtms_receive_code(rtms_dsp_t *dsp, const char *code, const char *descriptio
 		/* Change state */
 		rtms_new_state(rtms, RTMS_STATE_CONVERSATION);
 		/* Send up setup. */
-		rtms->callref = call_up_setup(rtms->ident, rtms->dialing, OSMO_CC_NETWORK_RTMS_NONE, "");
+		const char *numero = rtms->dialing;
+		if (rtms->remove_0334 && !strncmp(numero, "0334", 4)) {
+			numero += 4;
+			LOGP_CHAN(DRTMS, LOGL_INFO, "Remove prefix '0334' and dial '%s'.\n", numero);
+		}
+		rtms->callref = call_up_setup(rtms->ident, numero, OSMO_CC_NETWORK_RTMS_NONE, "");
 		break;
 	case RTMS_STATE_TX_H:
 		if (code && !strcmp(code, "K")) {
