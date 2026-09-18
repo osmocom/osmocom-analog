@@ -1136,6 +1136,12 @@ uint8_t mtp_send_bit(mtp_t *mtp)
 {
 	uint8_t bit;
 
+	/* if 5 bits are '1', add '0'. note that this may also happen right before the flag */
+	if ((mtp->tx_stream & 0x1f) == 0x1f) {
+		mtp->tx_stream = 0x00;
+		return 0;
+	}
+
 	/* send flag, before frame (not transmitting) */
 	if (!mtp->tx_transmitting) {
 		bit = (0x7e >> mtp->tx_bit_count) & 1;
@@ -1148,9 +1154,10 @@ uint8_t mtp_send_bit(mtp_t *mtp)
 			mtp->tx_byte_count = 0;
 			mtp->tx_frame_len = mtp_send_frame(mtp, mtp->tx_frame, sizeof(mtp->tx_frame));
 			/* if no frame, continue with flag (not transmitting) */
-			if (mtp->tx_frame_len)
+			if (mtp->tx_frame_len) {
 				mtp->tx_transmitting = 1;
-			mtp->tx_stream = 0x00;
+				mtp->tx_stream = 0x00;
+			}
 		}
 		return bit;
 	}
@@ -1162,13 +1169,6 @@ uint8_t mtp_send_bit(mtp_t *mtp)
 	/* get bit of byte */
 	bit = (mtp->tx_byte >> mtp->tx_bit_count) & 1;
 
-	/* if 5 bits are '1', add '0' and don't count bits */
-	if ((mtp->tx_stream & 0x1f) == 0x1f) {
-		mtp->tx_stream = (mtp->tx_stream << 1);
-		return 0;
-	}
-	mtp->tx_stream = (mtp->tx_stream << 1) | bit;
-
 	/* count bits */
 	if (++mtp->tx_bit_count == 8) {
 		/* next byte or send flag (not transmitting) */
@@ -1177,6 +1177,7 @@ uint8_t mtp_send_bit(mtp_t *mtp)
 			mtp->tx_transmitting = 0;
 	}
 
+	mtp->tx_stream = (mtp->tx_stream << 1) | bit;
 	return bit;
 }
 
