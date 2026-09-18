@@ -95,10 +95,12 @@ static int set_hw_params(snd_pcm_t *handle, int samplerate, int *channels)
 		goto error;
 	}
 
-	*channels = 1;
 	rc = snd_pcm_hw_params_set_channels(handle, hw_params, *channels);
 	if (rc < 0) {
-		*channels = 2;
+		if (*channels == 1)
+			*channels = 2;
+		else
+			*channels = 1;
 		rc = snd_pcm_hw_params_set_channels(handle, hw_params, *channels);
 		if (rc < 0) {
 			LOGP(DSOUND, LOGL_ERROR, "cannot set channel count to 1 nor 2 (%s)\n", snd_strerror(rc));
@@ -142,6 +144,7 @@ static int dev_open(sound_t *sound)
 		return (rc_play < 0) ? rc_play : rc_rec;
 
 	if (sound->direction == SOUND_DIR_PLAY || sound->direction == SOUND_DIR_DUPLEX) {
+		sound->pchannels = sound->channels;
 		rc = set_hw_params(sound->phandle, sound->samplerate, &sound->pchannels);
 		if (rc < 0) {
 			LOGP(DSOUND, LOGL_ERROR, "Failed to set playback hw params\n");
@@ -161,6 +164,7 @@ static int dev_open(sound_t *sound)
 	}
 
 	if (sound->direction == SOUND_DIR_REC || sound->direction == SOUND_DIR_DUPLEX) {
+		sound->cchannels = sound->channels;
 		rc = set_hw_params(sound->chandle, sound->samplerate, &sound->cchannels);
 		if (rc < 0) {
 			LOGP(DSOUND, LOGL_ERROR, "Failed to set capture hw params\n");
