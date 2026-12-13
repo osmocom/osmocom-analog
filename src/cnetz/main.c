@@ -628,7 +628,7 @@ int main(int argc, char *argv[])
 		goto fail;
 	}
 
-	/* check for mandatory OgK */
+	/* check for at least one SpK */
 	for (i = 0; i < num_kanal; i++) {
 		if (chan_type[i] == CHAN_TYPE_SPK || chan_type[i] == CHAN_TYPE_OGK_SPK)
 			break;
