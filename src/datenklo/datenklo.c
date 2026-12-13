@@ -1581,8 +1581,10 @@ void datenklo_main(datenklo_t *datenklo, int loopback)
 
 		/* get audio from modem */
 		am791x_send(&datenklo->am791x, samples[0], count);
+		memset(power[0], 1, count);
 		if (num_chan > 1) {
 			am791x_send(&datenklo->slave->am791x, samples[1], count);
+			memset(power[1], 1, count);
 		}
 		if (loopback) {
 			/* copy buffer to preserve original audio for later use */
@@ -1607,7 +1609,6 @@ void datenklo_main(datenklo_t *datenklo, int loopback)
 			samples[0] = buff[0];
 			samples[1] = buff[1];
 		}
-		memset(power[0], 1, count);
 
 		/* write generated audio to wave */
 		if (datenklo->wave_tx_rec.fp)
